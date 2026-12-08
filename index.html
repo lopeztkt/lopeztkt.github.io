@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <meta name="theme-color" content="#101a2d">
+  <meta name="theme-color" content="#0b1730">
   <title>MAQUISTEEL | Sistema de Asignación por Método de Transporte</title>
   <link rel="stylesheet" href="styles.css">
 </head>
@@ -11,44 +11,11 @@
   <div id="app-view" class="app-view">
     <main class="workspace">
       <header class="topbar">
-        <div>
+        <div class="title-block">
           <span class="breadcrumb">Investigación de operaciones / MAQUISTEEL</span>
           <h1 id="resumen">Asignación de recursos y cargas de trabajo en corte láser</h1>
         </div>
-        <div class="top-actions">
-          <button id="print-btn" class="secondary-button">Imprimir / PDF</button>
-          <button id="reset-btn" class="secondary-button">Restablecer base</button>
-          <button id="solve-btn" class="primary-button compact">Optimizar modelo</button>
-        </div>
       </header>
-
-      <div class="disclaimer-banner" role="note">
-        <strong>Aviso metodológico:</strong> Los valores precargados son datos base ilustrativos (140 h de oferta vs. 135 h de demanda). Sustitúyalos por registros reales de MAQUISTEEL antes de liberar producción.
-      </div>
-
-      <!-- 01. KPIs -->
-      <section class="kpi-grid" aria-label="Indicadores principales">
-        <article class="kpi-card">
-          <span>Costo total estimado</span>
-          <strong id="kpi-cost">$262.50</strong>
-          <small class="positive" id="kpi-cost-note">Escenario ilustrativo base</small>
-        </article>
-        <article class="kpi-card">
-          <span>Demanda cubierta</span>
-          <strong id="kpi-demand">135 h</strong>
-          <small id="kpi-demand-total">de 135 h requeridas</small>
-        </article>
-        <article class="kpi-card">
-          <span>Utilización de oferta</span>
-          <strong id="kpi-util">96.43%</strong>
-          <div class="progress"><i id="util-bar"></i></div>
-        </article>
-        <article class="kpi-card">
-          <span>Capacidad no utilizada</span>
-          <strong id="kpi-idle">5 h</strong>
-          <small id="kpi-idle-pct">3.57% de la oferta total</small>
-        </article>
-      </section>
 
       <!-- 02. Ficha del Proyecto y Contexto Operativo -->
       <section id="proyecto" class="panel project-panel">
@@ -82,6 +49,40 @@
           </div>
         </div>
       </section>
+
+      <div class="top-actions">
+        <button id="print-btn" class="secondary-button">Imprimir / PDF</button>
+        <button id="reset-btn" class="secondary-button">Restablecer base</button>
+        <button id="solve-btn" class="primary-button compact">Optimizar modelo</button>
+      </div>
+
+      <!-- 01. KPIs -->
+      <section class="kpi-grid" aria-label="Indicadores principales">
+        <article class="kpi-card">
+          <span>Costo total estimado</span>
+          <strong id="kpi-cost">$262.50</strong>
+          <small class="positive" id="kpi-cost-note">Escenario ilustrativo base</small>
+        </article>
+        <article class="kpi-card">
+          <span>Demanda cubierta</span>
+          <strong id="kpi-demand">135 h</strong>
+          <small id="kpi-demand-total">de 135 h requeridas</small>
+        </article>
+        <article class="kpi-card">
+          <span>Utilización de oferta</span>
+          <strong id="kpi-util">96.43%</strong>
+          <div class="progress"><i id="util-bar"></i></div>
+        </article>
+        <article class="kpi-card">
+          <span>Capacidad no utilizada</span>
+          <strong id="kpi-idle">5 h</strong>
+          <small id="kpi-idle-pct">3.57% de la oferta total</small>
+        </article>
+      </section>
+
+      <div class="disclaimer-banner" role="note">
+        <strong>Aviso metodológico:</strong> Los valores precargados son datos base ilustrativos (140 h de oferta vs. 135 h de demanda). Sustitúyalos por registros reales de MAQUISTEEL antes de liberar producción.
+      </div>
 
       <!-- 03. Matriz de Transporte -->
       <section id="matriz" class="panel matrix-panel">
