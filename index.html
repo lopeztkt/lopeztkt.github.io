@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#101a2d">
+  <title>MAQUISTEEL | Sistema de Asignación por Método de Transporte</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div id="app-view" class="app-view">
+    <main class="workspace">
+      <header class="topbar">
+        <div>
+          <span class="breadcrumb">Investigación de operaciones / MAQUISTEEL</span>
+          <h1 id="resumen">Asignación de recursos y cargas de trabajo en corte láser</h1>
+        </div>
+        <div class="top-actions">
+          <button id="print-btn" class="secondary-button">Imprimir / PDF</button>
+          <button id="reset-btn" class="secondary-button">Restablecer base</button>
+          <button id="solve-btn" class="primary-button compact">Optimizar modelo</button>
+        </div>
+      </header>
+
+      <div class="disclaimer-banner" role="note">
+        <strong>Aviso metodológico:</strong> Los valores precargados son datos base ilustrativos (140 h de oferta vs. 135 h de demanda). Sustitúyalos por registros reales de MAQUISTEEL antes de liberar producción.
+      </div>
+
+      <!-- 01. KPIs -->
+      <section class="kpi-grid" aria-label="Indicadores principales">
+        <article class="kpi-card">
+          <span>Costo total estimado</span>
+          <strong id="kpi-cost">$262.50</strong>
+          <small class="positive" id="kpi-cost-note">Escenario ilustrativo base</small>
+        </article>
+        <article class="kpi-card">
+          <span>Demanda cubierta</span>
+          <strong id="kpi-demand">135 h</strong>
+          <small id="kpi-demand-total">de 135 h requeridas</small>
+        </article>
+        <article class="kpi-card">
+          <span>Utilización de oferta</span>
+          <strong id="kpi-util">96.43%</strong>
+          <div class="progress"><i id="util-bar"></i></div>
+        </article>
+        <article class="kpi-card">
+          <span>Capacidad no utilizada</span>
+          <strong id="kpi-idle">5 h</strong>
+          <small id="kpi-idle-pct">3.57% de la oferta total</small>
+        </article>
+      </section>
+
+      <!-- 02. Ficha del Proyecto y Contexto Operativo -->
+      <section id="proyecto" class="panel project-panel">
+        <div class="panel-header">
+          <div><span class="section-number">02</span><h2>Planteamiento y Justificación del Proyecto</h2></div>
+          <span class="badge-tag">Sector Metalmecánico</span>
+        </div>
+        <div class="project-grid">
+          <div class="project-block">
+            <h3>Escenario operativo (MAQUISTEEL)</h3>
+            <p>MAQUISTEEL fabrica piezas metálicas mediante procesos de <strong>corte láser y doblado</strong>. Ante la <strong>renuncia simultánea de tres trabajadores</strong>, la capacidad interna disminuye y surge el riesgo de acumulación de pedidos, tiempos de espera y retrasos en entregas.</p>
+            <p><strong>Objetivo general:</strong> Determinar la distribución eficiente de las horas de corte láser entre <em>capacidad interna</em>, <em>horas extra</em> y <em>maquila externa</em> mediante el método de transporte, minimizando el costo total y respetando oferta y demanda.</p>
+            <div class="pillars-grid">
+              <div class="pillar-item">
+                <strong>Beneficio industrial</strong>
+                <span>Evita asignar pedidos solo por urgencia o intuición.</span>
+              </div>
+              <div class="pillar-item">
+                <strong>Impacto económico</strong>
+                <span>Compara costos unitarios reales por hora y alternativa.</span>
+              </div>
+              <div class="pillar-item">
+                <strong>Mejora operativa</strong>
+                <span>Alinea programación entre producción, planeación y compras.</span>
+              </div>
+              <div class="pillar-item">
+                <strong>Beneficio tecnológico</strong>
+                <span>Tablero digital con validación humana antes de liberar órdenes.</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 03. Matriz de Transporte -->
+      <section id="matriz" class="panel matrix-panel">
+        <div class="panel-header">
+          <div><span class="section-number">03</span><h2>Matriz de Costos ($/h) y Asignación (horas)</h2></div>
+          <div class="panel-actions">
+            <label class="toggle-inline">
+              <input id="edit-params-toggle" type="checkbox">
+              <span>Editar tarifas y capacidades</span>
+            </label>
+            <button id="balance-btn" class="text-button" title="Ajusta la columna ficticia automáticamente">Auto-balancear</button>
+            <button id="download-btn" class="text-button">Exportar CSV ↓</button>
+          </div>
+        </div>
+        <div class="matrix-scroll">
+          <table class="matrix-table">
+            <thead><tr id="matrix-head"></tr></thead>
+            <tbody id="matrix-body"></tbody>
+          </table>
+        </div>
+        <div id="validation" class="validation"></div>
+      </section>
+
+      <!-- 04. Participación y Sensibilidad -->
+      <section class="lower-grid">
+        <article class="panel allocation-panel">
+          <div class="panel-header">
+            <div><span class="section-number">04</span><h2>Distribución de Carga y Participación por Origen</h2></div>
+          </div>
+          <div class="legend-bar">
+            <span><i class="dot dot-I"></i>Capacidad interna</span>
+            <span><i class="dot dot-E"></i>Horas extra</span>
+            <span><i class="dot dot-M"></i>Maquila externa</span>
+          </div>
+          <div id="allocation-chart" class="allocation-chart"></div>
+          <div id="origin-breakdown" class="origin-breakdown" aria-label="Desglose de costos y participación por origen"></div>
+        </article>
+
+        <article id="sensibilidad" class="panel sensitivity-panel">
+          <div class="panel-header">
+            <div><span class="section-number">05</span><h2>Análisis de Sensibilidad</h2></div>
+            <button id="preset-10-btn" class="text-button" title="Aplicar aumento del 10% citado en el proyecto">+10% Maquila C</button>
+          </div>
+          <div class="sensitivity-control">
+            <div>
+              <span>Tarifa Maquila · Pedido C</span>
+              <strong id="sensitivity-value">$2.50/h</strong>
+            </div>
+            <input id="sensitivity-range" type="range" min="150" max="500" value="250" step="25">
+            <small class="range-hint">Base: $2.50/h · Escenario +10% del documento: $2.75/h</small>
+          </div>
+          <div class="scenario-result">
+            <span>Costo manteniendo asignación actual</span>
+            <strong id="scenario-cost">$262.50</strong>
+            <small id="scenario-change">Sin cambio respecto al costo actual</small>
+          </div>
+          <div class="scenario-result">
+            <span>Costo óptimo si se reasigna la carga</span>
+            <strong id="scenario-optimal-cost">$262.50</strong>
+            <small id="scenario-optimal-savings">Ahorro potencial al reasignar: $0.00</small>
+          </div>
+        </article>
+      </section>
+
+      <!-- 06. Modelo Matemático y Marco Teórico -->
+      <section id="modelo" class="panel formula-panel" aria-labelledby="formula-title">
+        <div class="panel-header">
+          <div><span class="section-number">06</span><h2 id="formula-title">Formulación Matemática y Conceptos del Modelo</h2></div>
+        </div>
+        <div class="model-two-col">
+          <div class="formula-content">
+            <p><strong>Variables de decisión:</strong> <span>x<sub>ij</sub> ≥ 0</span> = horas asignadas del origen <em>i</em> ∈ {I, E, M} al destino <em>j</em> ∈ {A, B, C, F}.</p>
+            <p><strong>Función objetivo:</strong> <span>Min Z = Σ<sub>i</sub> Σ<sub>j</sub> c<sub>ij</sub> · x<sub>ij</sub></span></p>
+            <p><strong>Restricciones de oferta:</strong> <span>Σ<sub>j</sub> x<sub>Ij</sub> ≤ 80</span> &nbsp;·&nbsp; <span>Σ<sub>j</sub> x<sub>Ej</sub> ≤ 25</span> &nbsp;·&nbsp; <span>Σ<sub>j</sub> x<sub>Mj</sub> ≤ 35</span></p>
+            <p><strong>Restricciones de demanda:</strong> <span>Σ<sub>i</sub> x<sub>iA</sub> = 50</span> &nbsp;·&nbsp; <span>Σ<sub>i</sub> x<sub>iB</sub> = 45</span> &nbsp;·&nbsp; <span>Σ<sub>i</sub> x<sub>iC</sub> = 40</span> &nbsp;·&nbsp; <span>Σ<sub>i</sub> x<sub>iF</sub> = 5</span></p>
+          </div>
+          <div class="theory-list">
+            <p><strong>Orígenes (Oferta):</strong> Capacidad interna regular, horas extra autorizadas y maquila externa.</p>
+            <p><strong>Destinos (Demanda):</strong> Horas estimadas de corte láser por pedido según material, espesor y geometría.</p>
+            <p><strong>Balance del modelo:</strong> Cuando Oferta &gt; Demanda (140 h vs. 135 h), se añade un destino ficticio (5 h) con costo $0.00.</p>
+            <p><strong>Costos unitarios relevantes:</strong> Deben integrar operación, preparación, traslado, inspección y recargos en $/h.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- 07. Historial de movimientos -->
+      <section id="historial" class="panel history-panel">
+        <div class="panel-header">
+          <div><span class="section-number">07</span><h2>Bitácora de Simulaciones</h2></div>
+          <button id="clear-history-btn" type="button" class="text-button danger">Limpiar bitácora</button>
+        </div>
+        <div class="history-table-wrap">
+          <table class="history-table">
+            <thead><tr><th>Fecha y hora</th><th>Responsable</th><th>Acción</th><th>Detalle</th></tr></thead>
+            <tbody id="history-body"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <footer class="project-footer">
+        <span>MAQUISTEEL · Sistema de planeación para corte láser</span>
+      </footer>
+    </main>
+  </div>
+
+  <div id="toast" class="toast" role="status"></div>
+  <script src="app.js"></script>
+</body>
+</html>
