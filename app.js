@@ -119,7 +119,6 @@ function renderMatrix() {
       allocation[r][c] = Math.max(0, Number(event.target.value) || 0);
       renderMatrix();
       updateResults();
-      record("Asignación manual", `${origins[r].name} → ${destinations[c].name}: ${allocation[r][c]} h`);
     });
   });
 
@@ -458,7 +457,6 @@ function resetBase() {
   document.getElementById("sensitivity-range").value = 250;
   renderMatrix();
   updateResults();
-  record("Restablecimiento", "Escenario ilustrativo base restaurado ($262.50)");
   showToast("Escenario base restaurado");
 }
 
@@ -482,7 +480,6 @@ function exportCsv() {
   link.download = "MAQUISTEEL-metodo-transporte.csv";
   link.click();
   URL.revokeObjectURL(url);
-  record("Exportación", "Descarga de matriz y resultados en CSV");
 }
 
 function renderHistory() {
@@ -530,7 +527,6 @@ document.getElementById("preset-10-btn").addEventListener("click", () => {
   updateSensitivity();
   renderMatrix();
   updateResults();
-  record("Sensibilidad +10%", "Tarifa Maquila Pedido C ajustada a $2.75/h ($271.25 manteniendo asignación)");
   showToast("Escenario +10% ($2.75/h) aplicado");
 });
 
